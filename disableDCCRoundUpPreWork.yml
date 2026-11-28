@@ -1,0 +1,42 @@
+---
+- hosts: all
+  gather_facts: yes
+
+  vars:
+    ansible_become_user: "{{ username }}"
+    ansible_become_pass: "{{ password }}"
+
+  tasks:
+    - name: Check and update EnableDonation in configureDymocksLoyalty.ps1
+      win_shell: |
+        $filePath = "C:\ARFILES\DymocksLoyaltyUpgrade\configureDymocksLoyalty.ps1"
+
+        if (Test-Path $filePath) {
+          $content = Get-Content $filePath -Raw
+          $modified = $false
+
+          if ($content -match '\$EnableDonation\s*=\s*"true"') {
+            $content = $content -replace '(\$EnableDonation\s*=\s*)"true"', '$1"false"'
+            $modified = $true
+          }
+
+          if ($modified) {
+            Set-Content -Path $filePath -Value $content
+            Write-Output "Updated EnableDonation to false."
+          } else {
+            Write-Output "No change needed for EnableDonation."
+          }
+        } else {
+          Write-Output "File not found: $filePath"
+        }
+      register: update_donation_result
+      ignore_errors: yes
+      changed_when: "'Updated EnableDonation to false.' in update_donation_result.stdout"
+
+    - name: Output result for configureDymocksLoyalty.ps1
+      ansible.builtin.debug:
+        var: update_donation_result.stdout
+
+  become: yes
+  become_method: runas
+  become_flags: logon_type=new_credentials logon_flags=netcredentials_only
