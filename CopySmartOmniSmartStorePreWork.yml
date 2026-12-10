@@ -13,7 +13,7 @@
 
     - name: Copy NETCheck.ps1 from remote machine to target PCs
       win_shell: |
-        Copy-Item -Path "\\10.100.10.200\ARFiles\NETCheck.ps1" `
+        Copy-Item -Path "\\10.100.10.200\ARFILES\NETCheck.ps1" `
                   -Destination "C:\ARFiles\NETCheck.ps1" `
                   -Force
       register: copy_result
