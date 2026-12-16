@@ -3,6 +3,7 @@
   vars:
     ansible_become_user: "{{ username }}"
     ansible_become_pass: "{{ password }}"
+
   tasks:
     - name: Check and update EnablePlusSubscription in configureDymocksLoyalty.ps1
       win_shell: |
@@ -10,18 +11,20 @@
         if (Test-Path $filePath) {
           $content = Get-Content $filePath
           $modified = $false
+
           if ($content -match '\$EnablePlusSubscription\s*=\s*"false"') {
             $content = $content -replace '(\$EnablePlusSubscription\s*=\s*)"false"', '$1"true"'
             $modified = $true
           }
+
           if ($modified) {
             Set-Content -Path $filePath -Value $content
-            Write-Output "✅ Updated EnablePlusSubscription to true."
+            Write-Output "Updated EnablePlusSubscription to true."
           } else {
-            Write-Output "ℹ️ No change needed for EnablePlusSubscription."
+            Write-Output "No change needed for EnablePlusSubscription."
           }
         } else {
-          Write-Output "❌ File not found: $filePath"
+          Write-Output "File not found: $filePath"
         }
       register: update_ps1_result
       ignore_errors: yes
@@ -35,30 +38,31 @@
       win_shell: |
         $filePath = "C:\ARFILES\DymocksLoyaltyUpgrade\Scripts\Loyalty\StorePluginConfig.sql"
         $changes = @()
+
         if (Test-Path $filePath) {
           $content = Get-Content $filePath
           $modified = $false
 
           if ($content -match '<EnableDonation>\s*false\s*</EnableDonation>') {
             $content = $content -replace '<EnableDonation>\s*false\s*</EnableDonation>', '<EnableDonation>true</EnableDonation>'
-            $changes += "✔️ Changed <EnableDonation> to true"
+            $changes += "Changed <EnableDonation> to true"
             $modified = $true
           }
 
-          if ($content -match '<DefaultDonation>\s*1\s*</DefaultDonation>') {
-            $content = $content -replace '<DefaultDonation>\s*1\s*</DefaultDonation>', '<DefaultDonation>2</DefaultDonation>'
-            $changes += "✔️ Changed <DefaultDonation> from 1 to 2"
+          if ($content -match '<DefaultDonation>\s*2\s*</DefaultDonation>') {
+            $content = $content -replace '<DefaultDonation>\s*2\s*</DefaultDonation>', '<DefaultDonation>1</DefaultDonation>'
+            $changes += "Changed <DefaultDonation> from 2 to 1"
             $modified = $true
           }
 
           if ($modified) {
             Set-Content -Path $filePath -Value $content
-            $changes += "✅ StorePluginConfig.sql updated successfully."
+            $changes += "StorePluginConfig.sql updated successfully."
           } else {
-            $changes += "ℹ️ No changes needed in StorePluginConfig.sql."
+            $changes += "No changes needed in StorePluginConfig.sql."
           }
         } else {
-          $changes += "❌ StorePluginConfig.sql not found."
+          $changes += "StorePluginConfig.sql not found."
         }
 
         $changes -join "`r`n"
