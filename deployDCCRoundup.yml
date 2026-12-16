@@ -4,7 +4,6 @@
     ansible_become_user: '{{ username }}'
     ansible_become_pass: '{{ password }}'
   tasks:
-
     - name: Check if POS process is running
       win_shell: |
         try {
@@ -15,11 +14,9 @@
         }
       register: pos_process
       ignore_errors: yes
-
     - name: Stop POS process if running
       win_shell: Stop-Process -Name 'POS' -Force -Confirm:$false
       when: "'POS process is running' in pos_process.stdout"
-
     - name: Run configureDymocksLoyalty.ps1
       win_shell: |
         $scriptPath = "C:\ARFILES\DymocksLoyaltyUpgrade\deployPlugins.ps1"
@@ -33,11 +30,9 @@
       register: run_script_result
       ignore_errors: yes
       changed_when: "'executed successfully' in run_script_result.stdout"
-
     - name: Show script execution output
       ansible.builtin.debug:
         var: run_script_result.stdout
-
   become: yes
   become_method: runas
   become_flags: logon_type=new_credentials logon_flags=netcredentials_only
